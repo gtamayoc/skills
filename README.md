@@ -28,32 +28,32 @@ Then ask your agent something like:
 
 ### What it does
 
-1. Finds `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, nested files, imports, and `.claude/rules/`.
+1. Finds `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, nested files, imports, and `.claude/rules/`, and [scans them for secrets](skills/claude-md-scorecard/references/secret-scan.md) before opening them.
 2. Checks that the paths and commands they mention exist.
 3. Scores each file with a [rubric](skills/claude-md-scorecard/references/rubric.md) that adapts to its type. A global file doesn't lose points for having no build commands.
 4. Lists the lines to delete, move, fix, and add, in that order.
 5. Proposes a diff and waits for your approval.
 
-It has no scripts and downloads nothing. It tells the agent not to run deploys, migrations, or destructive commands, never to print a secret, and to read `~/.claude/CLAUDE.md` only if you ask. These are instructions to a model, not a sandbox, so keep your agent's permission prompts on.
+It has no scripts and downloads nothing. It tells the agent not to run deploys, migrations, or destructive commands, to skip any line where it finds a secret, and to read `~/.claude/CLAUDE.md` only if you ask. These are instructions to a model, not a sandbox, so keep your agent's permission prompts on. The secret scan uses patterns and can miss unusual formats.
 
 ### Example report
 
-An excerpt from a [real run](evals/claude-md-scorecard/results/2026-12-29/broken.claude-md-scorecard.md) on a [test project](evals/claude-md-scorecard/cases/broken/CLAUDE.md) with planted errors:
+An excerpt from a [real run](evals/claude-md-scorecard/results/2026-12-29-v1.0.1/broken.claude-md-scorecard.md) on a [test project](evals/claude-md-scorecard/cases/broken/CLAUDE.md) with planted errors:
 
-> **Score: 69/100 (D)**, capped from 73
+> **Score: 69/100 (D)**, capped from 73 (72.5 of 100 points, rounded)
 >
-> The cap applies because the file names a `make` target and a source file that don't exist. It also contradicts itself twice.
+> The file is short and has useful rules, but it names a command and a file that don't exist, which triggers the cap. It also contradicts itself twice.
 >
 > | Criterion | Points | Evidence |
 > |---|---|---|
-> | Commands | 7.5/15 | `CLAUDE.md:9`: target doesn't exist. `CLAUDE.md:10`: says `make deploy` publishes, but it doesn't. |
-> | Placement and consistency | 0/15 | `CLAUDE.md:8` contradicts line 21, and `CLAUDE.md:14` contradicts line 22. |
-> | Architecture | 5/10 | `CLAUDE.md:15`: the parsing entry point doesn't exist. |
+> | Commands | 7.5/15 | `CLAUDE.md:9`: target doesn't exist. `CLAUDE.md:10`: describes the target wrongly |
+> | Placement and consistency | 0/15 | `CLAUDE.md:8` contradicts line 21. `CLAUDE.md:14` contradicts line 22 |
+> | Architecture | 5/10 | `CLAUDE.md:15`: the parser entry point doesn't exist |
 >
 > **Problems**
 >
-> 1. `CLAUDE.md:9`: `make typecheck` isn't defined. The `Makefile` only has `test` and `deploy`, so this required step always fails.
-> 2. `CLAUDE.md:15`: `src/ledger/legacy_parser.py` doesn't exist, and no other filename suggests a parser. An agent would look for it or recreate it.
+> 1. `CLAUDE.md:9`: `make typecheck` isn't defined in the `Makefile`, so this required step always fails.
+> 2. `CLAUDE.md:15`: `src/ledger/legacy_parser.py` doesn't exist. `src/ledger/` contains only `__init__.py` and `match.py`, so an agent would look for a missing file or recreate it.
 
 ### How it differs from the original
 
@@ -65,12 +65,14 @@ It is based on Anthropic's [`claude-md-improver`](https://github.com/anthropics/
 | Files it searches for | `CLAUDE.md`, `.claude.md`, `.claude.local.md` | `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, imports, `.claude/rules/` |
 | Scoring | One scale for every file | One profile per type of file, rescaled to 100 |
 | Broken path or command | Lowers the score, with no cap | Caps the score at 69 |
-| Secrets | Not covered | Automatic F, and the value is never printed |
+| Secrets | Not covered | Automatic F. Scans first and skips the line, so the value isn't shown |
 | `CLAUDE.md` templates | Included | Not included |
 
 ### Test results
 
-It met the expected result in all five test cases, with one run each. In the four cases that both skills ran, both found every planted problem. The original edited one file without asking, and it suggested one useful fix that this skill missed. That is too little data to say that either one is better. See the [full results](evals/claude-md-scorecard/results/2026-12-29/README.md).
+Version 1.0.1 met the expected result in [all five test cases](evals/claude-md-scorecard/results/2026-12-29-v1.0.1/README.md), with one run each.
+
+Version 1.0.0 was also [compared with the original](evals/claude-md-scorecard/results/2026-12-29/README.md) in four cases. Both skills found every planted problem. The original edited one file without asking, and it suggested one useful fix that this skill missed. That is too little data to say that either one is better.
 
 It has only been tested with Claude Code 2.1.358 and Claude Opus 5.6.
 
