@@ -35,6 +35,9 @@ jobs:
           node --test "scripts/*.test.mjs"
           node scripts/validate.mjs
 
+      - name: Script tests
+        run: python -m unittest discover -s evals/claude-md-scorecard
+
       - name: Agent Skills specification
         run: |
           pip install --quiet skills-ref==0.1.1
