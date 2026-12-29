@@ -75,6 +75,18 @@ Before you push, also check `git log --format='%an <%ae>'`: commit emails become
 
 Don't inflate installs with loops, bots, or CI. Skills appear on skills.sh when people install them with telemetry on.
 
+## Check the audits after you publish
+
+skills.sh audits a skill after its first install. Read the results for each new skill, because passing the checks above doesn't mean that the audits will pass:
+
+```bash
+curl -sSL https://skills.sh/api/v1/skills/audit/<owner>/<repo>/<skill>
+```
+
+- Read every finding from Gen Agent Trust Hub, Socket, and Snyk, even if the status is a pass.
+- If a finding is right, fix the skill, run its evals again, and raise its version. Don't just reword the text to get a better result.
+- Compare the audit date with your last push. The result can describe an older version.
+
 ## Keep this up to date
 
 Read these again before you add a skill. If one contradicts this file, follow it and update this file.
