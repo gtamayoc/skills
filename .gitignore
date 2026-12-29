@@ -4,3 +4,4 @@ tmp-results/
 .env.*
 CLAUDE.local.md
 .claude/settings.local.json
+__pycache__/

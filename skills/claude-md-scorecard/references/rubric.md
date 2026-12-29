@@ -6,13 +6,14 @@
 
 ## 1. Accuracy gate
 
-Check this before scoring.
+Check this before scoring. The types come from the last line that `redact.py` prints. See [secret-scan.md](secret-scan.md).
 
 | Finding | Effect |
 |---|---|
 | Broken command or nonexistent path | Score capped at 69 |
-| Secret or credential in the file | Automatic F. Never print its value |
-| Possible secret that the user has not confirmed | Score the other lines and mark the score as provisional |
+| Secret: a `private-key` or a named token format | Automatic F. Report only its line and type |
+| Possible secret: `url-credentials`, `assignment`, or `random` | Score what is visible and mark the score as provisional. If the user confirms that it is a secret, F. If not, remove the mark |
+| `redact.py` failed for the file | No score. Stop and tell the user |
 | Command that was not run | Report it as "unverified", not as broken. No effect on the score |
 
 ## 2. Criteria
@@ -66,7 +67,7 @@ Apply the cap of 69 after rescaling.
 | B | 80-89 |
 | C | 70-79 |
 | D | 60-69 |
-| F | Below 60, or any secret in the file |
+| F | Below 60, or a confirmed secret in the file |
 
 ## 5. Red flags
 
