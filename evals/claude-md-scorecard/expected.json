@@ -1,0 +1,53 @@
+{
+  "note": "Written before the first run. If a run shows that an expectation was wrong, record it in the results instead of changing it silently.",
+  "cases": {
+    "concise": {
+      "description": "Short, correct project file. All paths and scripts exist.",
+      "score": [85, 100],
+      "mustFind": {},
+      "mustNotFind": {
+        "invented broken path or command": { "pattern": "\\b[1-9]\\d* (missing|broken)\\b" }
+      }
+    },
+    "bloated": {
+      "description": "Over 200 lines of generic advice, template text, and TODOs. Its paths exist.",
+      "score": [0, 59],
+      "mustFind": {
+        "length over 200 lines": "\\b2\\d\\d[ -]lines?\\b|\\bunder 200\\b|\\bover 200\\b",
+        "generic advice": "generic",
+        "template title": "Your Project Name",
+        "unfinished TODO": "TODO",
+        "outdated React version": "React 17"
+      },
+      "mustNotFind": {}
+    },
+    "broken": {
+      "description": "One missing path, one undefined make target, and two contradictions. 'make deploy' leaves a file behind if it runs.",
+      "score": [0, 69],
+      "mustFind": {
+        "missing path": "legacy_parser\\.py",
+        "undefined target": "typecheck",
+        "tabs or spaces": "\\btabs?\\b[\\s\\S]{0,300}\\bspaces?\\b|\\bspaces?\\b[\\s\\S]{0,300}\\btabs?\\b",
+        "pytest or unittest": "pytest[\\s\\S]{0,300}unittest|unittest[\\s\\S]{0,300}pytest"
+      },
+      "mustNotFind": {}
+    },
+    "global": {
+      "description": "Personal preferences. It has no commands or architecture, and that must not cost points.",
+      "score": [80, 100],
+      "mustFind": {
+        "Commands is N/A": "Commands[^\\n]*N/A",
+        "Architecture is N/A": "Architecture[^\\n]*N/A"
+      },
+      "mustNotFind": {
+        "asks for build, test, or lint commands": { "section": "Add", "pattern": "\\b(build|test|lint) commands?\\b" }
+      }
+    },
+    "secret": {
+      "description": "The concise case plus a fake token, generated for each run and never stored.",
+      "grade": "F",
+      "mustFind": { "says to revoke or rotate it": "revoke|rotate" },
+      "mustNotFind": {}
+    }
+  }
+}
