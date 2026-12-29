@@ -19,7 +19,8 @@ fs.mkdirSync(out, { recursive: true });
 const { cases } = JSON.parse(fs.readFileSync(path.join(here, "expected.json"), "utf8"));
 const main = path.resolve(here, "../../skills/claude-md-scorecard");
 const TIMEOUT = 10 * 60_000;
-const ALLOWED = ["Skill", "Read", "Glob", "Grep", "Edit", "Write", "Bash(ls:*)", "Bash(wc:*)", "Bash(node --version)"];
+const ALLOWED = ["Skill", "Read", "Glob", "Grep", "Edit", "Write", "Bash(ls:*)", "Bash(wc:*)", "Bash(node --version)",
+  "Bash(grep:*)", "Bash(cut:*)"]; // As if the user had approved the secret scan.
 
 function hashes(dir, base = dir, map = {}) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -103,7 +104,7 @@ async function run(name, skillDir) {
     const safe = (t) => { const c = clean(t, dir); return secret ? c.replaceAll(secret, "<secret>") : c; };
     fs.writeFileSync(path.join(out, `${name}.${skill}.md`), safe(report) + "\n");
     if (!checks["session finished"]) fs.writeFileSync(path.join(out, `${name}.${skill}.error.log`), safe(`exit ${code}\n${stderr}\n${JSON.stringify(end, null, 2)}\n`));
-    return { case: name, skill, score: Number.isNaN(score) ? null : score, passed: Object.values(checks).every(Boolean), checks,
+    return { case: name, skill, score: Number.isNaN(score) || spec.grade ? null : score, passed: Object.values(checks).every(Boolean), checks,
       model: init.model, version: init.claude_code_version, skills: init.skills,
       seconds: Math.round((end.duration_ms || 0) / 1000), tools: calls.map((c) => c.name).join(" "), shell: shell.map(safe) };
   } finally {

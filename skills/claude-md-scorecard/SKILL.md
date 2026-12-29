@@ -32,7 +32,7 @@ Read `~/.claude/CLAUDE.md` or `~/.claude/rules/` only if the user asks for their
 
 If a folder or one of its parents has both `CLAUDE.md` and `AGENTS.md`, check whether `CLAUDE.md` imports `AGENTS.md`. By default, Claude Code reads `AGENTS.md` directly only when there is no project or local `CLAUDE.md`, so without the import its content may never load.
 
-**Before you open any of these files, run the scan in [references/secret-scan.md](references/secret-scan.md).** It returns only `file:line`, not the text. Then read each file in ranges that skip the lines it returned. Scan each imported file the same way before you open it.
+**Before you open any of these files, run the scan in [references/secret-scan.md](references/secret-scan.md).** It shows counts and line numbers, never the text. Then read each file in ranges that skip the lines it found. Scan each imported file the same way before you open it.
 
 If you find no files, say so and stop. Offer to draft one, but do not create it.
 
