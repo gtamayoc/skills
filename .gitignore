@@ -1,0 +1,6 @@
+node_modules/
+tmp-results/
+.env
+.env.*
+CLAUDE.local.md
+.claude/settings.local.json
