@@ -46,6 +46,7 @@ Then show the diff and end with one question: apply all, some, or none of the ch
 ## Special cases
 
 - **Secret found:** replace the score line with `**Score: F (secret found)**`. In Problems, write `<file:line>: contains a <type>. Revoke and replace it.` Never show the value, not even partly.
+- **Possible secret:** write `**Score: <n>/100 (<grade>)**, provisional`. In Problems, write `<file:line>: may contain a secret. I didn't open it. Please check it.`
 - **Capped score:** show both numbers, such as `**Score: 69/100 (D)**, capped from 85`.
 - **N/A criteria:** show the calculation, such as `67.5 of 75 points = 90`.
 - **Nothing to change:** say so after the score, and skip the diff and the question.

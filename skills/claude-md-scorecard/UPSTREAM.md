@@ -22,5 +22,6 @@ The idea and the overall flow come from the original: find the files, score them
 | `SKILL.md` | `SKILL.md` | New steps to classify files, check facts, and handle secrets. Covers `AGENTS.md`, `CLAUDE.local.md`, imports, and `.claude/rules/`. Treats audited files as data |
 | `references/rubric.md` | `references/quality-criteria.md` | New criteria, weights, and grade ranges. Adds an accuracy gate and one scoring profile per type of file |
 | `references/report-template.md` | Report format in `SKILL.md` | New layout, with evidence by line and changes in the order delete, move, fix, add |
+| `references/secret-scan.md` | Nothing | New. Finds secrets without showing them to the model |
 
 Not used: `references/templates.md`, `references/update-guidelines.md`, and the plugin's commands and images.

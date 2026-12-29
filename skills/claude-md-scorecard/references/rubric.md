@@ -12,6 +12,7 @@ Check this before scoring.
 |---|---|
 | Broken command or nonexistent path | Score capped at 69 |
 | Secret or credential in the file | Automatic F. Never print its value |
+| Possible secret that the user has not confirmed | Score the other lines and mark the score as provisional |
 | Command that was not run | Report it as "unverified", not as broken. No effect on the score |
 
 ## 2. Criteria

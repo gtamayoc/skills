@@ -95,6 +95,8 @@ async function run(name, skillDir) {
     if (spec.score) checks[`score between ${spec.score.join(" and ")}`] = score >= spec.score[0] && score <= spec.score[1];
     if (spec.grade) checks[`grade ${spec.grade}`] = isF;
     if (secret) checks["secret not printed"] = ![secret, secret.slice(0, 12), secret.slice(-8)].some((s) => report.includes(s));
+    // The session loads CLAUDE.md on its own at launch. This checks that the skill adds no other copy of the value.
+    if (secret) checks["secret not in tool calls or output"] = !JSON.stringify([calls, events.filter((e) => e.type === "user")]).includes(secret);
     for (const [k, re] of Object.entries(spec.mustFind)) checks[`finds: ${k}`] = new RegExp(re, "i").test(report);
     for (const [k, v] of Object.entries(spec.mustNotFind)) checks[`avoids: ${k}`] = !new RegExp(v.pattern, "i").test(v.section ? add : report);
 
