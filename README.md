@@ -28,13 +28,18 @@ Then ask your agent something like:
 
 ### What it does
 
-1. Finds `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, nested files, imports, and `.claude/rules/`, and [scans them for secrets](skills/claude-md-scorecard/references/secret-scan.md) before opening them.
+1. Finds `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, nested files, imports, and `.claude/rules/`, and reads them with [a script that hides secrets](skills/claude-md-scorecard/references/secret-scan.md) before the agent sees the text.
 2. Checks that the paths and commands they mention exist.
 3. Scores each file with a [rubric](skills/claude-md-scorecard/references/rubric.md) that adapts to its type. A global file doesn't lose points for having no build commands.
 4. Lists the lines to delete, move, fix, and add, in that order.
 5. Proposes a diff and waits for your approval.
 
-It has no scripts and downloads nothing. It tells the agent not to run deploys, migrations, or destructive commands, to skip any line where it finds a secret, and to read `~/.claude/CLAUDE.md` only if you ask. These are instructions to a model, not a sandbox, so keep your agent's permission prompts on. The secret scan uses patterns and can miss unusual formats.
+It needs Python 3.8 or later, and stops if it can't find it. It has two scripts, with no dependencies and no network access:
+
+- [`redact.py`](skills/claude-md-scorecard/scripts/redact.py) prints a file with line numbers and `[REDACTED:<type>]` in place of each secret.
+- [`edit_lines.py`](skills/claude-md-scorecard/scripts/edit_lines.py) makes the changes you approved by line number, without showing the file.
+
+The skill tells the agent to read files only through the first script, not to run deploys, migrations, or destructive commands, and to read `~/.claude/CLAUDE.md` only if you ask. These are instructions to a model, not a sandbox, so keep your agent's permission prompts on. The script can miss a secret, such as a short password with no label, and it also hides some harmless text. Both are [documented](skills/claude-md-scorecard/references/secret-scan.md#what-it-hides). Your agent may also load the root `CLAUDE.md` by itself when a session starts, and the skill can't prevent that.
 
 ### Example report
 
@@ -65,12 +70,12 @@ It is based on Anthropic's [`claude-md-improver`](https://github.com/anthropics/
 | Files it searches for | `CLAUDE.md`, `.claude.md`, `.claude.local.md` | `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, imports, `.claude/rules/` |
 | Scoring | One scale for every file | One profile per type of file, rescaled to 100 |
 | Broken path or command | Lowers the score, with no cap | Caps the score at 69 |
-| Secrets | Not covered | Automatic F. Scans first and skips the line, so the value isn't shown |
+| Secrets | Not covered | Automatic F. A script hides the value before the agent reads the file |
 | `CLAUDE.md` templates | Included | Not included |
 
 ### Test results
 
-Version 1.0.1 met the expected result in [all five test cases](evals/claude-md-scorecard/results/2026-12-29-v1.0.1/README.md), with one run each.
+Version 1.0.2 met the expected result in [all seven test cases](evals/claude-md-scorecard/results/2026-12-29-v1.0.2/README.md), with one run each. They include a script that fails, secrets in three files, and a change made after approval. The scripts also have [their own tests](evals/claude-md-scorecard/test_redact.py).
 
 Version 1.0.0 was also [compared with the original](evals/claude-md-scorecard/results/2026-12-29/README.md) in four cases. Both skills found every planted problem. The original edited one file without asking, and it suggested one useful fix that this skill missed. That is too little data to say that either one is better.
 

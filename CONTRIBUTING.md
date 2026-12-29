@@ -64,12 +64,22 @@ Run these from the root:
 ```bash
 node --test "scripts/*.test.mjs"
 node scripts/validate.mjs
+python -m unittest discover -s evals/claude-md-scorecard
 uvx --from skills-ref==0.1.1 agentskills validate ./skills/<name>
 DISABLE_TELEMETRY=1 npx skills@1.13.1 add . --list
 gitleaks dir --redact . && gitleaks git --redact .
 ```
 
 `skills-ref` describes itself as a demonstration library, so passing it is not enough on its own. CI runs the same checks on every pull request with read-only permissions.
+
+Then scan the skills with Snyk, which is one of the audits on skills.sh. It needs a token from https://app.snyk.io/account, and it sends the skills to Snyk:
+
+```bash
+export SNYK_TOKEN=your-token
+uvx snyk-agent-scan@latest --skills ./skills
+```
+
+Never write the token in a file of this repository or paste it into an agent's chat.
 
 Before you push, also check `git log --format='%an <%ae>'`: commit emails become public. Use your GitHub `noreply` address.
 
