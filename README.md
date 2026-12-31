@@ -7,6 +7,7 @@ Skills for coding agents that use the open [Agent Skills](https://agentskills.io
 | Skill | What it does |
 |---|---|
 | [`claude-md-scorecard`](skills/claude-md-scorecard/SKILL.md) | Scores `CLAUDE.md` and `AGENTS.md` files out of 100, with the line behind every deduction |
+| [`agent-skill-blueprint`](skills/agent-skill-blueprint/SKILL.md) | Guides designing, authoring, refactoring, and security-hardening Agent Skills in the open `agentskills.io` format |
 
 ## claude-md-scorecard
 
@@ -80,6 +81,29 @@ Version 1.0.2 met the expected result in [all seven test cases](evals/claude-md-
 Version 1.0.0 was also [compared with the original](evals/claude-md-scorecard/results/2026-12-29/README.md) in four cases. Both skills found every planted problem. The original edited one file without asking, and it suggested one useful fix that this skill missed. That is too little data to say that either one is better.
 
 It has only been tested with Claude Code 2.1.358 and Claude Opus 5.6.
+
+## agent-skill-blueprint
+
+Writing a new Agent Skill often produces bloated instructions, missing trigger descriptions, or risky patterns that fail security reviews. This skill guides agents through drafting concise, compliant, security-hardened `SKILL.md` packages in the open `agentskills.io` format.
+
+### Install
+
+```bash
+npx skills add gtamayoc/skills --skill agent-skill-blueprint
+```
+
+Then ask your agent something like:
+
+- "Create a new skill for reviewing database schemas"
+- "Refactor this SKILL.md into progressive disclosure"
+- "Review this draft skill for structure and safety before publishing"
+
+### What it does
+
+- Clarifies purpose, triggers, design pattern, licensing, and verifiable completion criteria before drafting.
+- Structures skills using progressive disclosure (`SKILL.md` under 200 lines plus focused `references/`).
+- Checks drafts for hygiene and safety issues before publication (no secrets, personal paths, hidden Unicode, prompt overrides, or risky remote/destructive commands).
+- Pure Markdown with zero scripts, zero dependencies, and approval-first behavior (proposes files and waits for approval before writing).
 
 ## Other skills
 
